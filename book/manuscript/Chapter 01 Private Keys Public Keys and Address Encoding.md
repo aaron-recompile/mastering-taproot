@@ -240,7 +240,7 @@ Taproot addresses use Bech32m, a tweaked Bech32 that fixes an edge case in the o
 
 Address encoding has plenty of fiddly rules — version bytes, checksums, three different schemes — but the idea underneath is simpler than the rules suggest:
 
-Addresses are for humans. They are a user-friendly stand-in for a locking script (scriptPubKey), not a part of the protocol itself. Once you recognize the prefix (`1`, `3`, `bc1q`, `bc1p`), you already know which script sits behind it. From the node's point of view, Bitcoin never stores addresses — only scripts.
+Addresses are for humans. They are a user-friendly stand-in for a locking script (scriptPubKey), not a part of the protocol itself. Once you recognize the prefix (`1`, `3`, `bc1q`, `bc1p`), you already know which script sits behind it. The mapping works both ways: decoding an address gives you its scriptPubKey, and any standard scriptPubKey can be encoded back into its address. From the node's point of view, Bitcoin never stores addresses — only scripts.
 
 Later chapters keep their attention on that script — the actual scriptPubKey behind each address type. That is where the real logic lives, and where Bitcoin's programmability begins. If you can predict the script behind an address, you can reason about how it is spent.
 
@@ -258,13 +258,14 @@ Private Key (k)
 Public Key (x, y)
     v SHA256 + RIPEMD160
 Public Key Hash (20 bytes)
-    v Version + Checksum + Encoding
-Address (Base58/Bech32)
-    v Decoded by wallet/node
-ScriptPubKey (locking script on-chain)
+    |
+    +-> Address (Base58/Bech32)    Version + Checksum + Encoding
+    |     ^
+    |     v Decode / encode
+    +-> ScriptPubKey (locking script on-chain)
 ```
 
-The chain is asymmetric by design:
+The key-to-hash part of the chain is asymmetric by design:
 
 - **Forward**: each step is cheap to compute.
 - **Reverse**: each step is computationally infeasible.
